@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Bank Mini System</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:20px; }
+    h1 { text-align:center; }
+    .container { max-width:900px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+    .section { margin-bottom:25px; }
+    .section h2 { margin-bottom:10px; color:#333; }
+    input, select, button { padding:10px; margin:5px 0; width:100%; }
+    button { background:#2563eb; color:#fff; border:none; border-radius:5px; cursor:pointer; }
+    button:hover { background:#1e40af; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+    th { background:#f1f5f9; }
+    .output { background:#f9fafb; padding:10px; border-radius:5px; min-height:40px; }
+    .error { color:red; }
+    .success { color:green; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Online Bank Mini System</h1>
+
+    <!-- Create Account -->
+    <div class="section">
+      <h2>Create Account</h2>
+      <input type="text" id="accNo" placeholder="Account Number" />
+      <input type="text" id="holderName" placeholder="Account Holder Name" />
+      <input type="number" id="balance" placeholder="Initial Balance" />
+      <select id="kyc">
+        <option value="true">KYC Verified</option>
+        <option value="false">KYC Not Verified</option>
+      </select>
+      <button onclick="createAccount()">Create Account</button>
+    </div>
+
+    <!-- Deposit -->
+    <div class="section">
+      <h2>Deposit Money</h2>
+      <input type="text" id="depAcc" placeholder="Account Number" />
+      <input type="number" id="depAmount" placeholder="Amount" />
+      <button onclick="depositMoney()">Deposit</button>
+    </div>
+
+    <!-- Withdraw -->
+    <div class="section">
+      <h2>Withdraw Money</h2>
+      <input type="text" id="withAcc" placeholder="Account Number" />
+      <input type="number" id="withAmount" placeholder="Amount" />
+      <button onclick="withdrawMoney()">Withdraw</button>
+    </div>
+
+    <!-- Transfer -->
+    <div class="section">
+      <h2>Transfer Money</h2>
+      <input type="text" id="senderAcc" placeholder="Sender Account" />
+      <input type="text" id="receiverAcc" placeholder="Receiver Account" />
+      <input type="number" id="transferAmount" placeholder="Amount" />
+      <button onclick="transferMoney()">Transfer</button>
+    </div>
+
+    <!-- Accounts List -->
+    <div class="section">
+      <h2>Account Listing</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Account No</th>
+            <th>Name</th>
+            <th>Balance</th>
+            <th>KYC</th>
+          </tr>
+        </thead>
+        <tbody id="accountTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Output -->
+    <div class="section">
+      <h2>Output Panel</h2>
+      <div class="output" id="output"></div>
+    </div>
+  </div>
+
+  <script>
+    const accounts = [];
+
+    function showMessage(msg, type) {
+      const output = document.getElementById('output');
+      output.innerHTML = `<p class='${type}'>${msg}</p>`;
+      updateTable();
+    }
+
+    function createAccount() {
+      const accNo = accNoInput().value;
+      const name = document.getElementById('holderName').value;
+      const bal = Number(document.getElementById('balance').value);
+      const kyc = document.getElementById('kyc').value === 'true';
+
+      if (!accNo || !name || bal < 0) {
+        showMessage('Invalid account details', 'error'); return;
+      }
+      if (accounts.find(a => a.accountNo === accNo)) {
+        showMessage('Account already exists', 'error'); return;
+      }
+      accounts.push({ accountNo: accNo, holderName: name, balance: bal, isKYCVerified: kyc });
+      showMessage('Account created successfully', 'success');
+    }
+
+    function depositMoney() {
+      const acc = findAccount('depAcc');
+      const amt = Number(document.getElementById('depAmount').value);
+      if (!acc || amt <= 0) { showMessage('Invalid deposit', 'error'); return; }
+      acc.balance += amt;
+      showMessage('Deposit successful', 'success');
+    }
+
+    function withdrawMoney() {
+      const acc = findAccount('withAcc');
+      const amt = Number(document.getElementById('withAmount').value);
+      if (!acc || amt <= 0 || acc.balance < amt) {
+        showMessage('Insufficient balance or invalid account', 'error'); return;
+      }
+      acc.balance -= amt;
+      showMessage('Withdrawal successful', 'success');
+    }
+
+    function transferMoney() {
+      const sender = findAccount('senderAcc');
+      const receiver = findAccount('receiverAcc');
+      const amt = Number(document.getElementById('transferAmount').value);
+
+      if (!sender || !receiver) { showMessage('Invalid account(s)', 'error'); return; }
+      if (!sender.isKYCVerified) { showMessage('Sender KYC not verified', 'error'); return; }
+      if (sender.balance < amt || amt <= 0) { showMessage('Insufficient balance', 'error'); return; }
+
+      sender.balance -= amt;
+      receiver.balance += amt;
+      showMessage('Transfer successful', 'success');
+    }
+
+    function findAccount(inputId) {
+      const accNo = document.getElementById(inputId).value;
+      return accounts.find(a => a.accountNo === accNo);
+    }
+
+    function updateTable() {
+      const table = document.getElementById('accountTable');
+      table.innerHTML = '';
+      accounts.forEach(a => {
+        table.innerHTML += `<tr><td>${a.accountNo}</td><td>${a.holderName}</td><td>${a.balance}</td><td>${a.isKYCVerified}</td></tr>`;
+      });
+    }
+
+    function accNoInput(){ return document.getElementById('accNo'); }
+  </script>
+</body>
+</html>
